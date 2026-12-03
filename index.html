@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terra de Ninguém | Portal do Caçador</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #111110;
+            color: #e3d4ba;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 22px;
+            border-bottom: 1px solid #494038;
+            text-align: center;
+            letter-spacing: 4px;
+            background: #141311;
+        }
+
+        .hero {
+            padding: 80px 20px;
+            text-align: center;
+            background: radial-gradient(
+                ellipse at center,
+                #38201d,
+                #111110 80%
+            );
+        }
+
+        .subtitulo {
+            color: #bda17a;
+            letter-spacing: 5px;
+            font-size: 12px;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(36px, 7vw, 80px);
+            margin: 20px 0;
+            letter-spacing: 3px;
+        }
+
+        .frase {
+            color: #bda17a;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .boas-vindas {
+            display: inline-block;
+            background: #702525;
+            padding: 15px 30px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .menu {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(240px, 1fr)
+            );
+            gap: 18px;
+        }
+
+        .card {
+            background: #211e1b;
+            color: #e3d4ba;
+            border: 1px solid #494038;
+            border-radius: 6px;
+            padding: 30px 15px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 17px;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            background: #38201d;
+            border-color: #a75a4c;
+            transform: translateY(-4px);
+        }
+
+        .icone {
+            display: block;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            border-top: 1px solid #494038;
+            color: #938675;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        TERRA DE NINGUÉM
+    </header>
+
+    <section class="hero">
+        <p class="subtitulo">O PORTAL DO CAÇADOR</p>
+
+        <h1>TERRA DE NINGUÉM</h1>
+
+        <p class="frase">
+            Nem tudo que vive nas sombras
+            deveria ser encontrado.
+        </p>
+
+        <div class="boas-vindas">
+            Bem-vindo, caçador.
+        </div>
+    </section>
+
+    <main class="menu">
+
+        <button class="card" onclick="emBreve()">
+            <span class="icone">👤</span>
+            Ficha de personagem
+        </button>
+
+        <button class="card" onclick="emBreve()">
+            <span class="icone">📖</span>
+            Livro de regras
+        </button>
+
+        <button class="card" onclick="emBreve()">
+            <span class="icone">💀</span>
+            Bestiário
+        </button>
+
+        <button class="card" onclick="emBreve()">
+            <span class="icone">✦</span>
+            Grimório
+        </button>
+
+        <button class="card" onclick="rolarDado()">
+            <span class="icone">🎲</span>
+            Rolar D20
+        </button>
+
+        <button class="card" onclick="emBreve()">
+            <span class="icone">🗺️</span>
+            Mapa do mundo
+        </button>
+
+    </main>
+
+    <footer>
+        Terra de Ninguém © 2026
+        — Portal em desenvolvimento
+    </footer>
+
+    <script>
+        function emBreve() {
+            alert("Esta área está em desenvolvimento.");
+        }
+
+        function rolarDado() {
+            const resultado = Math.floor(
+                Math.random() * 20
+            ) + 1;
+
+            alert("Resultado do D20: " + resultado);
+        }
+    </script>
+
+</body>
+</html>

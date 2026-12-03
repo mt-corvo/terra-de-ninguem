@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dados | Terra de Ninguém</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at center, #38201d, #111110 75%);
+    color: #e3d4ba;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+header {
+    padding: 22px;
+    background: #141311;
+    border-bottom: 1px solid #494038;
+    letter-spacing: 4px;
+}
+
+header a {
+    color: #e3d4ba;
+    text-decoration: none;
+}
+
+main {
+    max-width: 650px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    font-weight: normal;
+}
+
+.subtitulo {
+    color: #bda17a;
+    font-size: 12px;
+    letter-spacing: 4px;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    margin: auto;
+}
+
+#resultado {
+    font-family: Georgia, serif;
+    font-size: 48px;
+    margin: 10px 0;
+}
+
+#mensagem {
+    color: #bda17a;
+    min-height: 25px;
+}
+
+button {
+    background: #702525;
+    color: #e3d4ba;
+    border: 1px solid #a75a4c;
+    border-radius: 5px;
+    padding: 16px 35px;
+    font-size: 16px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #943535;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.historico {
+    margin-top: 35px;
+    padding: 20px;
+    background: #211e1b;
+    border: 1px solid #494038;
+    border-radius: 6px;
+}
+
+#historico {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.numero {
+    background: #38201d;
+    border: 1px solid #765344;
+    border-radius: 5px;
+    padding: 12px;
+    min-width: 42px;
+}
+
+.voltar {
+    display: inline-block;
+    margin-top: 30px;
+    color: #bda17a;
+    text-decoration: none;
+}
+
+.critico {
+    color: #e6c36a;
+    text-shadow: 0 0 25px #d6a43c;
+}
+
+.falha {
+    color: #e05a5a;
+    text-shadow: 0 0 25px #b52525;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">TERRA DE NINGUÉM</a>
+</header>
+
+<main>
+
+    <p class="subtitulo">PORTAL DO CAÇADOR</p>
+    <h1>Rolagem de dados</h1>
+
+    <canvas id="dado" width="440" height="340"
+        aria-label="Representação tridimensional do D20">
+    </canvas>
+
+    <div id="resultado" aria-live="polite">D20</div>
+
+    <p id="mensagem">
+        O destino está em suas mãos.
+    </p>
+
+    <button id="rolar">ROLAR D20</button>
+
+    <section class="historico">
+        <p class="subtitulo">HISTÓRICO DE ROLAGENS</p>
+        <div id="historico">Nenhuma rolagem.</div>
+    </section>
+
+    <a class="voltar" href="index.html">
+        ← Voltar ao portal
+    </a>
+
+</main>
+
+<script>
+
+const canvas = document.getElementById("dado");
+const ctx = canvas.getContext("2d");
+
+const resultado = document.getElementById("resultado");
+const mensagem = document.getElementById("mensagem");
+const botao = document.getElementById("rolar");
+const historico = document.getElementById("historico");
+
+const phi = (1 + Math.sqrt(5)) / 2;
+
+const vertices = [
+    [-1, phi, 0], [1, phi, 0],
+    [-1, -phi, 0], [1, -phi, 0],
+    [0, -1, phi], [0, 1, phi],
+    [0, -1, -phi], [0, 1, -phi],
+    [phi, 0, -1], [phi, 0, 1],
+    [-phi, 0, -1], [-phi, 0, 1]
+];
+
+const faces = [
+    [0,11,5], [0,5,1], [0,1,7],
+    [0,7,10], [0,10,11],
+    [1,5,9], [5,11,4], [11,10,2],
+    [10,7,6], [7,1,8],
+    [3,9,4], [3,4,2], [3,2,6],
+    [3,6,8], [3,8,9],
+    [4,9,5], [2,4,11], [6,2,10],
+    [8,6,7], [9,8,1]
+];
+
+let anguloY = 0;
+let anguloX = 0;
+let rolando = false;
+let registros = [];
+
+function orientacao(numero) {
+    const face = faces[numero - 1];
+
+    const normal = [0, 0, 0];
+
+    face.forEach(i => {
+        vertices[i].forEach((v, j) => {
+            normal[j] += v;
+        });
+    });
+
+    const [x, y, z] = normal;
+
+    return {
+        y: Math.atan2(-x, z),
+        x: Math.atan2(y, Math.hypot(x, z))
+    };
+}
+
+function desenhar() {
+
+    ctx.clearRect(0, 0, 440, 340);
+
+    // Sombra do dado
+
+    ctx.save();
+    ctx.translate(220, 300);
+    ctx.scale(1, 0.2);
+
+    const sombra = ctx.createRadialGradient(
+        0, 0, 0, 0, 0, 110
+    );
+
+    sombra.addColorStop(0, "rgba(0,0,0,0.8)");
+    sombra.addColorStop(1, "rgba(0,0,0,0)");
+
+    ctx.fillStyle = sombra;
+    ctx.fillRect(-110, -110, 220, 220);
+    ctx.restore();
+
+    // Rotação tridimensional
+
+    const pontos = vertices.map(([x, y, z]) => {
+
+        let X = x * Math.cos(anguloY)
+              + z * Math.sin(anguloY);
+
+        let Z = z * Math.cos(anguloY)
+              - x * Math.sin(anguloY);
+
+        let Y = y * Math.cos(anguloX)
+              - Z * Math.sin(anguloX);
+
+        Z = y * Math.sin(anguloX)
+          + Z * Math.cos(anguloX);
+
+        const escala = 72 * 9 / (9 - Z);
+
+        return {
+            x: 220 + X * escala,
+            y: 155 - Y * escala,
+            z: Z
+        };
+    });
+
+    const superficies = faces.map((face, i) => {
+
+        const p = face.map(j => pontos[j]);
+
+        return {
+            numero: i + 1,
+            pontos: p,
+            profundidade:
+                (p[0].z + p[1].z + p[2].z) / 3
+        };
+
+    }).sort((a, b) =>
+        a.profundidade - b.profundidade
+    );
+
+    superficies.forEach(face => {
+
+        const [a, b, c] = face.pontos;
+
+        const cruz =
+            (b.x - a.x) * (c.y - a.y) -
+            (b.y - a.y) * (c.x - a.x);
+
+        if (cruz >= 0) return;
+
+        const luz = Math.max(0, Math.min(
+            1, (face.profundidade + 1.6) / 3.2
+        ));
+
+        const cor = ctx.createLinearGradient(
+            a.x, a.y, c.x, c.y
+        );
+
+        cor.addColorStop(0,
+            `rgb(${45 + luz * 100},
+            ${18 + luz * 30},
+            ${20 + luz * 30})`
+        );
+
+        cor.addColorStop(1,
+            `rgb(${25 + luz * 65},
+            ${10 + luz * 20},
+            ${12 + luz * 20})`
+        );
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.closePath();
+
+        ctx.fillStyle = cor;
+        ctx.fill();
+
+        ctx.strokeStyle = "#bda17a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Numeração fixa de cada face
+
+        ctx.fillStyle = "#e3d4ba";
+
+        const tamanho = Math.max(
+            9, Math.min(32, Math.sqrt(-cruz) * 0.30)
+        );
+
+        ctx.font = `bold ${tamanho}px Georgia`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            face.numero,
+            (a.x + b.x + c.x) / 3,
+            (a.y + b.y + c.y) / 3
+        );
+    });
+}
+
+function sortearD20() {
+
+    const valores = new Uint32Array(1);
+    const limite = Math.floor(4294967296 / 20) * 20;
+
+    do {
+        crypto.getRandomValues(valores);
+    } while (valores[0] >= limite);
+
+    return (valores[0] % 20) + 1;
+}
+
+function rolarD20() {
+
+    if (rolando) return;
+
+    rolando = true;
+    botao.disabled = true;
+    botao.textContent = "ROLANDO...";
+    resultado.textContent = "...";
+    resultado.className = "";
+    mensagem.textContent = "O dado está girando.";
+
+    const numero = sortearD20();
+    const destino = orientacao(numero);
+
+    const inicio = performance.now();
+    const origemY = anguloY;
+    const origemX = anguloX;
+
+    const finalY = destino.y +
+        Math.PI * 2 * (Math.ceil(
+            (origemY - destino.y) / (Math.PI * 2)
+        ) + 3);
+
+    const finalX = destino.x +
+        Math.PI * 2 * (Math.ceil(
+            (origemX - destino.x) / (Math.PI * 2)
+        ) + 2);
+
+    function animar(agora) {
+
+        const t = Math.min(
+            1, (agora - inicio) / 2000
+        );
+
+        const suavidade = 1 - Math.pow(1 - t, 3);
+
+        anguloY = origemY +
+            (finalY - origemY) * suavidade;
+
+        anguloX = origemX +
+            (finalX - origemX) * suavidade;
+
+        desenhar();
+
+        if (t < 1) {
+            requestAnimationFrame(animar);
+        } else {
+
+            anguloY = destino.y;
+            anguloX = destino.x;
+            desenhar();
+
+            resultado.textContent = numero;
+
+            if (numero === 20) {
+                resultado.className = "critico";
+                mensagem.textContent = "20 NATURAL!";
+            } else if (numero === 1) {
+                resultado.className = "falha";
+                mensagem.textContent = "1 NATURAL!";
+            } else {
+                mensagem.textContent = "Rolagem concluída.";
+            }
+
+            registros.unshift(numero);
+            registros = registros.slice(0, 12);
+
+            historico.innerHTML = registros.map(n =>
+                `<span class="numero">${n}</span>`
+            ).join("");
+
+            rolando = false;
+            botao.disabled = false;
+            botao.textContent = "ROLAR D20";
+        }
+    }
+
+    requestAnimationFrame(animar);
+}
+
+botao.addEventListener("click", rolarD20);
+
+const inicial = orientacao(20);
+anguloY = inicial.y;
+anguloX = inicial.x;
+
+desenhar();
+
+</script>
+
+</body>
+</html>
